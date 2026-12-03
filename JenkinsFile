@@ -31,5 +31,12 @@ pipeline {
                 bat 'dotnet test Cityinfo.API.Tests/Cityinfo.API.Tests.csproj --configuration Release --no-build'
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                bat 'docker info'
+                bat 'docker build -t kanishka01/cityinforepository:v2 -f Dockerfile .'
+            }
+        }
     }
 }
