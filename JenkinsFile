@@ -1,3 +1,4 @@
+
 pipeline {
     agent {
         label 'windows-agent'
@@ -7,10 +8,27 @@ pipeline {
         stage('Verify Agent') {
             steps {
                 bat 'echo Running on Windows Agent'
-                bat 'java --version'
                 bat 'dotnet --version'
                 bat 'docker --version'
                 bat 'git --version'
+            }
+        }
+
+        stage('Restore') {
+            steps {
+                bat 'dotnet restore Cityinfo.sln'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                bat 'dotnet build Cityinfo.sln --configuration Release --no-restore'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'dotnet test Cityinfo.API.Tests/Cityinfo.API.Tests.csproj --configuration Release --no-build'
             }
         }
     }
