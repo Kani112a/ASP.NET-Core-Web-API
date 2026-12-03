@@ -57,5 +57,27 @@ pipeline {
                 }
             }
         }
+
+        
+        stage('Docker Deploy') {
+            steps {
+                bat '''
+                    docker pull kanishka01/cityinforepository:v2
+
+                    docker stop cityinfocontainer || exit /b 0
+                '''
+                bat '''
+                    docker rm cityinfocontainer || exit /b 0
+                '''
+                bat '''
+                    docker run -d ^
+                      --name cityinfocontainer ^
+                      --restart unless-stopped ^
+                      -p 5063:5060 ^
+                      kanishka01/cityinforepository:v2
+                '''
+            }
+        }
+
     }
 }
