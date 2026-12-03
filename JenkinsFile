@@ -38,5 +38,24 @@ pipeline {
                 bat 'docker build -t kanishka01/cityinforepository:v2 -f Dockerfile .'
             }
         }
+
+        
+        stage('Docker Push') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'DockerHubCredentials',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+                    bat '''
+                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
+                        docker push kanishka01/cityinforepository:v2
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 }
