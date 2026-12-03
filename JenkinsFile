@@ -1,98 +1,17 @@
 pipeline {
-    agent any
-
-    options {
-        timestamps()
-    }
-
-    environment {
-        IMAGE_NAME = 'cityinfo-api'
-        IMAGE_TAG  = 'jenkins'
-        SDK_IMAGE  = 'cityinfo-sdk-multi:local'
-        SONAR_KEY  = 'City-Info-API'
-        SONAR_URL  = 'http://sonarqube:9000'
+    agent {
+        label 'windows-agent'
     }
 
     stages {
-        stage('Checkout') {
+        stage('Verify Agent') {
             steps {
-                echo 'Source code is checked out by Jenkins SCM configuration.'
-                sh 'git status --short'
+                bat 'echo Running on Windows Agent'
+                bat 'java --version'
+                bat 'dotnet --version'
+                bat 'docker --version'
+                bat 'git --version'
             }
-        }
-
-        stage('Restore') {
-            steps {
-                sh '''
-                    docker run --rm \
-                      -v jenkins_home:/var/jenkins_home \
-                      -v dotnet_nuget_cache:/root/.nuget \
-                      -w "$WORKSPACE" \
-                      "$SDK_IMAGE" \
-                      dotnet restore Cityinfo.sln
-                '''
-            }
-        }
-
-        stage('SonarQube Analysis') {
-            steps {
-                withCredentials([
-                    string(
-                        credentialsId: 'sonarqube-token',
-                        variable: 'SONAR_TOKEN'
-                    )
-                ]) {
-                    sh '''
-                        docker run --rm \
-                          --network devops-net \
-                          -e SONAR_TOKEN \
-                          -e SONAR_URL \
-                          -e SONAR_KEY \
-                          -v jenkins_home:/var/jenkins_home \
-                          -v dotnet_nuget_cache:/root/.nuget \
-                          -w "$WORKSPACE" \
-                          "$SDK_IMAGE" \
-                          sh -c '
-                            set -e
-
-                            dotnet sonarscanner begin \
-                              /k:"$SONAR_KEY" \
-                              /d:sonar.host.url="$SONAR_URL" \
-                              /d:sonar.token="$SONAR_TOKEN"
-
-                            dotnet build Cityinfo.sln --no-restore
-
-                            dotnet test Cityinfo.sln --no-build \
-                              --logger "console;verbosity=normal"
-
-                            dotnet sonarscanner end \
-                              /d:sonar.token="$SONAR_TOKEN"
-                          '
-                    '''
-                }
-            }
-        }
-
-        stage('Docker Build') {
-            steps {
-                sh '''
-                    docker build \
-                      -t "$IMAGE_NAME:$IMAGE_TAG" \
-                      -f Dockerfile .
-                '''
-            }
-        }
-    }
-
-    post {
-        success {
-            echo 'CI pipeline and SonarQube analysis completed successfully.'
-        }
-        failure {
-            echo 'Pipeline failed. Check the stage logs.'
-        }
-        always {
-            echo 'Pipeline execution finished.'
         }
     }
 }
