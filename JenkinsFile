@@ -73,7 +73,7 @@ pipeline {
                     docker run -d ^
                       --name cityinfocontainer ^
                       --restart unless-stopped ^
-                      -p 5063:5060 ^
+                      -p 5063:8080 ^
                       kanishka01/cityinforepository:v2
                 '''
             }
